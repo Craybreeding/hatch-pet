@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+
+# Pet source photos and local generation runs must never be committed.
+/output/
+local-inputs/
+pet-photos/
+source-photos/
+runs/

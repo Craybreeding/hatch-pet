@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hatch Pet"
+  short_description: "Turn pet photos into validated Codex companions"
+  default_prompt: "Use $hatch-pet to turn my uploaded pet photos into a validated, installable Codex v2 companion."
