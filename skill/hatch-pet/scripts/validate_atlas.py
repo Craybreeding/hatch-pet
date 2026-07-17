@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project.
 """Validate a Codex pet spritesheet atlas."""
 
 from __future__ import annotations
