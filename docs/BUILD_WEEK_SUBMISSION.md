@@ -8,8 +8,22 @@ Status as of 2026-07-17: the reusable skill, reference pet, installer, and QA ev
 - **Track:** Apps for Your Life
 - **Tagline:** Upload a few photos. Hatch a recognizably yours, state-aware Codex pet.
 - **Repository:** <https://github.com/Craybreeding/hatch-pet> (public, MIT licensed)
+- **Entrant posture:** submit as an individual builder / team representative. Treat "startup" as background only if a form asks for company context; do not make an organization the entrant unless the owner confirms the exact legal or operating entity and authorization.
 - **Codex build evidence:** preserved locally; add a shareable task link to the submission form before filing.
 - **Model evidence:** the local Codex thread record identifies the core build as `gpt-5.6-sol` with `xhigh` reasoning.
+
+## Identity and eligibility posture
+
+Use the builder identity for this submission.
+
+Reason: Hatch Pet is an open-source Codex skill produced as a Build Week project. The strongest evidence is the working repository, Codex build trail, installable skill, and demo. Calling the entrant a startup would add unnecessary proof burden around organization ownership, authorization, and company details without improving the judging story.
+
+If Devpost offers several profile-style choices, use:
+
+- **Primary identity:** builder, developer, creator, or individual entrant.
+- **Team mode:** solo unless a collaborator is actually added through Devpost.
+- **Organization/company field:** optional; use only if required by the form, and describe it as the project/account context rather than the legal entrant.
+- **Startup programs or credits outside Build Week:** handle separately after this submission; those have different eligibility gates.
 
 ## Submission description
 
