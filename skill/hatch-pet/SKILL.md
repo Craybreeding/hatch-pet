@@ -3,6 +3,8 @@ name: hatch-pet
 description: Turn uploaded pet photos, animal references, character art, brand cues, or text descriptions into installable Codex-compatible v2 animated pets; also repair, validate, visually QA, and package existing pets. Use when a user asks to make their cat, dog, bird, rabbit, other animal, mascot, or avatar into a custom Codex pet, or needs an 8x11 spritesheet with all 9 standard animation rows, 16 look directions, deterministic QA, and spriteVersionNumber 2 packaging.
 ---
 
+<!-- Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project. -->
+
 # Hatch Pet
 
 ## Purpose

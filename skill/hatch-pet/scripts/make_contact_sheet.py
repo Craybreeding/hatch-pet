@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project.
 """Create a labeled contact sheet from a Codex pet atlas."""
 
 from __future__ import annotations

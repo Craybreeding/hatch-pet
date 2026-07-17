@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project.
 """Create a Codex pet run folder, prompts, and imagegen job manifest."""
 
 from __future__ import annotations

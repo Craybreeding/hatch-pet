@@ -6,6 +6,8 @@ Turn a few pet photos into a complete, installable Codex companion.
 
 Hatch Pet is a reusable Codex skill. A user supplies 3–5 photos of one animal and, optionally, a short personality note. The skill locks the pet's identity, generates the complete Codex v2 animation contract, repairs failed states, validates the atlas, and installs the finished pet locally.
 
+This project extends [OpenAI's curated `hatch-pet` skill](https://github.com/openai/skills/tree/main/skills/.curated/hatch-pet), which provided the original 8x9 atlas workflow. The Build Week work adds the real-pet photo identity contract, personality-to-motion guidance, Codex v2 8x11 packaging, sixteen look directions, targeted repair workflows, stricter visual QA, package verification, safe installation, and an end-to-end reference pet.
+
 Mika, a quiet calico cat, is the first reference implementation—not the product itself.
 
 ## The user experience
@@ -121,12 +123,16 @@ To test installation without touching a real Codex home:
   --codex-home "$(mktemp -d)"
 ```
 
+## Upstream and licensing
+
+Portions of `skill/hatch-pet` are derived from OpenAI's curated `hatch-pet` skill and remain subject to the Apache License 2.0 in [`skill/hatch-pet/LICENSE.txt`](skill/hatch-pet/LICENSE.txt). See [`NOTICE`](NOTICE) for provenance and the modified-file disclosure. Project-specific additions and the bundled example are released under the repository's [MIT License](LICENSE), except where otherwise noted.
+
 ## Privacy and scope
 
 - Source photographs stay in the local run and are excluded from the final pet package.
 - Generated pets contain no telemetry, credentials, or network calls.
 - Codex Desktop on macOS is the currently verified runtime; Windows is not yet claimed.
-- Repository code and bundled example assets are released under the [MIT License](LICENSE).
+- Project-specific code and bundled example assets are released under the [MIT License](LICENSE); upstream-derived skill files remain subject to the Apache-2.0 terms described above.
 
 Hatch Pet is an independent community project and is not affiliated with or endorsed by OpenAI.
 

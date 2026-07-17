@@ -1,3 +1,5 @@
+<!-- Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project. -->
+
 # V2 Pet QA Rubric
 
 Do not package a pet until every section passes.
