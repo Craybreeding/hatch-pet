@@ -21,7 +21,7 @@ Prompt file: <absolute base prompt file>
 Input images:
 - <absolute path> — <role>
 
-Use $imagegen only. Read the prompt and attach every listed input. Use brand inspiration only as broad mascot-safe guidance; do not copy logos, readable marks, UI, slogans, or text. Visually confirm one centered full-body pet on a flat chroma background with no scenery, shadows, or detached effects.
+Use $imagegen only. Read the prompt and attach every listed input with its stated role. Use general brand inspiration only as broad mascot-safe guidance; do not invent or copy logos, readable marks, UI, slogans, or text. Exception: when the user explicitly requires one identifiable branded prop and the prompt supplies an approved reference, reproduce only the requested mark and treat its legibility at final size as a hard gate. Visually confirm one centered full-body pet on a flat chroma background with no scenery, shadows, or detached effects.
 
 Do not edit manifests, copy into decoded, mark jobs complete, generate rows, process images, repair, package, or inspect unrelated files. Do not include previews or attachments.
 
@@ -39,15 +39,18 @@ Run dir: <absolute run dir>
 Row id: <row-id>
 Prompt file: <absolute prompt file>
 Retry prompt file: <absolute retry prompt file>
+Repair prompt file: <absolute repair prompt file>
 Input images:
 - <absolute path> — <role>
 - <absolute path> — <role>
 
-Use $imagegen only. Read the prompt and attach every listed input. If imagegen returns Bad Request, retry once with the retry prompt and the same inputs.
+Use $imagegen only. Read the prompt and attach every listed input with its stated role. If imagegen returns Bad Request, retry once with the retry prompt and the same inputs. Do not use the repair prompt for transport failure.
+
+For a visual repair, first replace `DIAGNOSED FAILURE` in the repair prompt with one concrete failure from QA, attach the failed row as the edit target, and preserve every passing property. Reject a generic request to improve, polish, or redesign the row.
 
 For a look row, read qa/look-mechanics.md, use the approved cardinal strip, and draw all eight cells together as one coherent family with even intermediate steps. Never paste, reuse, or independently restyle individual cells.
 
-Visually check exact frame count, canonical identity, flat chroma background, complete separated unclipped poses, consistent scale/baseline, and no detached effects or copied guide marks. Enforce state semantics: no wave marks; no speed lines/dust for directional movement; no literal foot-running for non-directional running; only attached opaque state-relevant effects. For work props, verify physical contact, perspective, scale, lighting, and occlusion.
+Visually check exact frame count, canonical identity, flat chroma background, complete separated unclipped poses, consistent scale/baseline, clean loop handoff, no colored subject rim/halo, and no detached effects or copied guide marks. Enforce state semantics: no wave marks; no speed lines/dust for directional movement; no literal foot-running for non-directional running; only attached opaque state-relevant effects. For work props, verify physical contact, perspective, scale, lighting, and occlusion. When the prompt explicitly requires a referenced brand mark, confirm that mark is recognizable and consistent in every applicable frame at final size; reject every unrequested mark.
 
 Do not edit manifests, copy files, mark jobs complete, mirror, process, repair, package, or inspect unrelated files. Do not include previews or attachments.
 
@@ -115,7 +118,7 @@ Inspect the contact sheets and previews at normal pet size. Confirm the same ide
 
 Require blind validation ok:true or an explicit accepted minor override. Wrong/ambiguous cardinals, labeled wrong quadrants, and loop reversals are major failures. Record intermediate blind uncertainty as warnings when labeled review and continuity confirm the intended direction.
 
-Fail identity drift, blank/missing frames, visible key panels, cropped bodies, overlap, detached effects, shadows/glow/smears/dust, wrong state action, size popping, wrong facing, reversed cadence, or inert loops. Fail work props that look pasted on: perspective, scale, lighting, occlusion, and anatomical contact must agree; typing paws/hands must meet the keyboard. Fail calm idle rows that turn/scan/change pose on nearly every frame. Treat successful final despill plus atlas validation as authoritative for edge chroma.
+Fail identity drift, blank/missing frames, visible key panels, cropped bodies, overlap, detached effects, shadows/glow/smears/dust, wrong state action, size popping, wrong facing, reversed cadence, broken loop handoff, or inert loops. Fail any chroma-colored fringe, colored outline, or glow that remains visible at normal pet size on an app-like background, even when deterministic cleanup passes. Fail missing/inconsistent user-required details and all unrequested logos or text. Fail work props that look pasted on: perspective, scale, lighting, occlusion, and anatomical contact must agree; typing paws/hands must meet the keyboard. Fail calm idle rows that turn/scan/change pose on nearly every frame. Treat successful final despill plus atlas validation as authoritative for hidden chroma contamination and structural transparency, not as a waiver for visible rendered defects.
 
 Do not edit files, queue repairs, package, clean up, or inspect unrelated files.
 

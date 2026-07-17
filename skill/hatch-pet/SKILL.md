@@ -15,6 +15,7 @@ Load references at the stage that needs them; every `must read` gate below is ma
 
 - New pet from real-animal photos: **must first read** `references/photo-input-contract.md`, then `references/codex-pet-contract.md`, `references/animation-rows.md`, and `references/full-workflow.md` for intake and preparation.
 - New pet from art/text, or v1-to-v2 upgrade: **must first read** `references/codex-pet-contract.md`, `references/animation-rows.md`, and `references/full-workflow.md`.
+- Before preparing any visual job: **must read** `references/prompt-contract.md`.
 - Before delegating any visual job: **must read** `references/worker-prompts.md`.
 - Before generating, repairing, or approving rows 9-10: **must read** `references/look-direction-workflow.md`.
 - Before final review, packaging, or installation: **must read** `references/qa-rubric.md`.
@@ -31,6 +32,7 @@ Treat character art, generated images, standard/v2 atlases, contact sheets, and 
 
 - Treat photos of one real pet as one identity set. Prefer 3-5 complementary photos, but accept one strong image and record uncertainty instead of inventing hidden traits.
 - Before row generation, lock species, face geometry, eye and nose details, coat/feather markings, proportions, tail, ears, paws, and stable accessories in `qa/identity-brief.md`; pass the compact evidence-backed lock through `--pet-notes` to every row.
+- Pass stable asymmetric/body-side traits through repeated `--identity-anchor`, permanent user-required final-size details through repeated `--required-visible-detail`, state-only details through repeated `--state-required-detail STATE=DETAIL`, and explicit visual rejections through repeated `--avoid`. Use a required brand mark only when the user explicitly requests it and supplies or approves the reference; never invent other marks.
 - Ask a blocking question only when references show multiple plausible animals or materially conflicting identity traits. Translate optional personality traits into motion amplitude, motion density, posture, expression, and state behavior; otherwise infer a neutral personality.
 - Keep original pet photos local to the run. Never copy them into the package, repository, QA contact sheet, or completion notification. Show the finished contact sheet and actual state GIFs before completion.
 - Preserve user art as a visual reference; do not assume it already has final cell geometry.
@@ -38,6 +40,7 @@ Treat character art, generated images, standard/v2 atlases, contact sheets, and 
 - For an 8x11 atlas, preserve approved rows. Repair a standard row as one complete row. Repair a look cell by regenerating its complete coherent eight-frame row.
 - For a built-in pet, extract a neutral or idle frame as the canonical identity reference.
 - Include every image that defines face, markings, proportions, material, palette, hair/ears/flame, props, or look mechanics.
+- Pass pet-identity photos/art through `--reference`. Pass a prop, mark, pose, or construction reference that belongs to only one prompt family through `--state-reference STATE=/absolute/path::ROLE`; do not attach it globally and let it leak into unrelated rows.
 - Use a dedicated neutral/front frame when available; `000` in row 9 is up, never neutral.
 
 If the user omits a name or description, infer a concise one from the concept or references. If no reference exists, generate the base pet first and use the approved result as canonical identity.
@@ -155,7 +158,7 @@ The required final assembly order is explicit. Assemble before cleanup, and clea
   --json-out "$RUN_DIR/qa/chroma-despill-extended.json"
 ```
 
-Treat the successful cleanup report and `validate_atlas.py --require-v2` as authoritative for edge chroma. They do not excuse a full visible key panel, structural defect, or transparency failure.
+Treat the successful cleanup report and `validate_atlas.py --require-v2` as authoritative for hidden chroma contamination and structural transparency. They do not excuse a visible key panel, colored rim/halo on an app-like background at final pet size, structural defect, or transparency failure.
 
 ## Look-direction hard gates
 
@@ -192,6 +195,7 @@ Do not install or say complete until all applicable gates pass:
 - exact v2 geometry and manifest contract
 - exact frame counts; used cells non-empty and unused cells transparent
 - no transparent RGB residue, visible key panels, clipping, seams, interior holes, or detached effects
+- no visible chroma-colored rim/halo at final size; explicit identity anchors and user-required visible details are present and recognizable
 - canonical identity and style across all 11 rows
 - state meaning, cadence, scale, and baseline readable at `192x208`
 - standard frame review has no errors
