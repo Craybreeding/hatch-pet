@@ -51,6 +51,10 @@ LOOK_CARDINALS = [
     ("270", "left"),
 ]
 
+PROMPT_STATES = {state for state, _row, _frames, _purpose in ROWS} | {
+    state for state, _row, _directions, _purpose in LOOK_ROWS
+} | {"base", "look-cardinals"}
+
 STATE_PROMPTS = {
     "idle": "Calm low-distraction resting loop: match motion density to the stated persona, using subtle breathing, a tiny blink, a slight head/body bob, or another quiet persona-preserving motion.",
     "running-right": "Dragging-right loop: show directional movement to the right through body and limb poses only.",
@@ -492,6 +496,90 @@ def compact(value: str) -> str:
     return " ".join(value.strip().split())
 
 
+def compact_list(values: list[str]) -> list[str]:
+    return [cleaned for value in values if (cleaned := compact(value))]
+
+
+def parse_state_required_details(values: list[str]) -> dict[str, list[str]]:
+    parsed: dict[str, list[str]] = {}
+    for value in compact_list(values):
+        if "=" not in value:
+            raise SystemExit(
+                "invalid --state-required-detail; expected STATE=DETAIL"
+            )
+        state, detail = (part.strip() for part in value.split("=", 1))
+        if state not in PROMPT_STATES:
+            allowed = ", ".join(sorted(PROMPT_STATES))
+            raise SystemExit(
+                f"invalid --state-required-detail state: {state}; expected one of: {allowed}"
+            )
+        if not detail:
+            raise SystemExit(
+                "invalid --state-required-detail; DETAIL must not be empty"
+            )
+        parsed.setdefault(state, []).append(detail)
+    return parsed
+
+
+def parse_state_references(values: list[str]) -> list[dict[str, object]]:
+    parsed: list[dict[str, object]] = []
+    for value in values:
+        if "=" not in value or "::" not in value:
+            raise SystemExit(
+                "invalid --state-reference; expected STATE=/absolute/path::ROLE"
+            )
+        state, path_and_role = value.split("=", 1)
+        path_text, role = path_and_role.rsplit("::", 1)
+        state = state.strip()
+        role = compact(role)
+        if state not in PROMPT_STATES:
+            allowed = ", ".join(sorted(PROMPT_STATES))
+            raise SystemExit(
+                f"invalid --state-reference state: {state}; expected one of: {allowed}"
+            )
+        if not path_text.strip() or not role:
+            raise SystemExit(
+                "invalid --state-reference; path and ROLE must not be empty"
+            )
+        parsed.append(
+            {
+                "state": state,
+                "source_path": Path(path_text.strip()).expanduser().resolve(),
+                "role": role,
+            }
+        )
+    return parsed
+
+
+def prompt_contract_block(
+    args: argparse.Namespace, state: str | None = None
+) -> str:
+    blocks: list[str] = []
+    if args.identity_anchor:
+        anchors = "\n".join(f"- {anchor}" for anchor in args.identity_anchor)
+        blocks.append(
+            "IDENTITY ANCHORS — preserve these exactly, including body side and "
+            f"asymmetry; never mirror them accidentally:\n{anchors}"
+        )
+    required_details = list(args.required_visible_detail)
+    if state is not None:
+        required_details.extend(args.state_required_detail.get(state, []))
+    if required_details:
+        details = "\n".join(
+            f"- {detail}" for detail in required_details
+        )
+        blocks.append(
+            "REQUIRED VISIBLE DETAILS — these are explicit user requirements and "
+            "must remain recognizable at final 192x208 size. Reproduce a brand "
+            "mark only when the user requested it and supplied or approved its "
+            f"reference; invent no other mark:\n{details}"
+        )
+    if args.avoid:
+        avoidances = "\n".join(f"- {avoidance}" for avoidance in args.avoid)
+        blocks.append(f"USER AVOIDANCES — reject rather than reinterpret:\n{avoidances}")
+    return "\n\n".join(blocks)
+
+
 def brand_inspiration_line(args: argparse.Namespace) -> str:
     brand_name = compact(args.brand_name)
     brand_brief = compact(args.brand_brief)
@@ -515,13 +603,18 @@ def base_pet_prompt(args: argparse.Namespace) -> str:
     style_contract = resolved_style_contract(args.style_preset, args.style_notes)
     brand_line = brand_inspiration_line(args)
     brand_block = f"\nBrand inspiration: {brand_line}\n" if brand_line else "\n"
+    user_contract = prompt_contract_block(args, "base")
+    user_block = f"\n{user_contract}\n" if user_contract else "\n"
     chroma_key = args.chroma_key["hex"]
     chroma_name = args.chroma_key["name"]
     return f"""Create one clean full-body reference sprite for Codex pet {args.display_name}.
 
+REFERENCE ROLE: attached pet photos/art are identity evidence for markings, proportions, material, and stable accessories. Do not copy their crop, background, camera distortion, or temporary objects.
+
 Pet identity: {pet_notes}.
 Style: {style_contract}
 {brand_block}
+{user_block}
 Place a single centered pose on a perfectly flat pure {chroma_name} {chroma_key} chroma-key background. Keep the full pet visible, compact, readable at 192x208, and easy to animate. Preserve approved reference identity cues. No scenery, text, borders, checkerboard transparency, shadows, glows, detached effects, or extra props. Keep {chroma_key} and close colors out of the pet, props, highlights, and effects."""
 
 
@@ -532,17 +625,21 @@ def row_prompt(args: argparse.Namespace, state: str, row: int, frames: int, purp
     chroma_name = args.chroma_key["name"]
     state_prompt = STATE_PROMPTS[state]
     state_requirements = "\n".join(f"- {line}" for line in STATE_REQUIREMENTS[state])
+    user_contract = prompt_contract_block(args, state)
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     return f"""Create one horizontal animation strip for Codex pet `{args.pet_id}`, state `{state}`.
 
-Use the attached canonical base for identity. Use the attached layout guide only for slot count, spacing, centering, and padding; do not draw the guide.
+REFERENCE ROLES: the canonical base is the visual identity authority; original pet references provide identity evidence only; the layout guide controls slot count, spacing, centering, and padding only and must never appear in the output.
 
 Output exactly {frames} full-body frames in one left-to-right row on flat pure {chroma_name} {chroma_key}. Treat the row as {frames} invisible equal-width slots: one centered complete pose per slot, evenly spaced, with no overlap, clipping, empty slots, labels, or borders.
 
 Identity: same pet in every frame: {pet_notes}. Preserve silhouette, face, proportions, markings, palette, material, style, and props.
 Style: {style_contract}
+{user_block}
 Animation continuity: keep apparent pet scale and baseline stable within the row unless the state itself intentionally changes vertical position, such as `jumping`. Move the pose within the slot instead of redrawing the pet larger or smaller frame to frame.
 
-State action: {state_prompt}
+CHANGE ONLY THE STATE ACTION: {state_prompt}
+The frames are sequential states of one loop, not unrelated poster poses. The final frame must hand off cleanly to the first frame. Build the action from two or three bold silhouette/readability beats; tiny desktop-pet readability beats large-image nuance.
 
 State requirements:
 {state_requirements}
@@ -558,18 +655,37 @@ def retry_row_prompt(
     chroma_name = args.chroma_key["name"]
     state_prompt = STATE_PROMPTS[state]
     state_requirements = "\n".join(f"- {line}" for line in STATE_REQUIREMENTS[state])
+    user_contract = prompt_contract_block(args, state)
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     return f"""Create Codex pet row `{state}` for `{args.pet_id}`: exactly {frames} full-body frames in one horizontal strip on flat pure {chroma_name} {chroma_key}.
 
 Use the attached canonical base for identity and the layout guide only for spacing. Same pet in every frame: {pet_notes}. Preserve silhouette, face, palette, material, proportions, markings, and props.
+{user_block}
 
 Keep apparent pet scale and baseline stable within the row unless the state itself intentionally changes vertical position, such as `jumping`.
 
-Action: {state_prompt}
+CHANGE ONLY THE STATE ACTION: {state_prompt}
+These are sequential frames of one loop. The final frame must hand off cleanly to the first; tiny-size semantic readability beats decorative nuance.
 
 State requirements:
 {state_requirements}
 
 One centered complete pose per invisible slot. No text, boxes, guide marks, scenery, shadows, glows, motion blur, speed lines, dust, detached effects, stray pixels, or {chroma_key} colors in the pet."""
+
+
+def repair_row_prompt(
+    args: argparse.Namespace, state: str, row: int, frames: int, purpose: str
+) -> str:
+    chroma_key = args.chroma_key["hex"]
+    user_contract = prompt_contract_block(args, state)
+    user_block = f"\n{user_contract}\n" if user_contract else ""
+    return f"""Repair Codex pet row `{state}` for `{args.pet_id}`.
+
+DIAGNOSED FAILURE: <replace this placeholder with one evidence-backed row failure before generation>
+
+CHANGE ONLY: correct the diagnosed failure while preserving every accepted property of the existing row and canonical base. Keep exactly {frames} sequential full-body frames, the state meaning, loop timing, identity, face, markings, asymmetry, materials, palette, prop construction, camera, apparent scale, baseline, slot order, and pure {chroma_key} background unchanged unless the diagnosis explicitly names one of them.
+{user_block}
+Use the existing failed row as the edit target, the canonical base as identity authority, original references as identity evidence, and the layout guide for geometry only. The final frame must still hand off cleanly to the first. Do not redesign, restyle, add polish, add props, or alter unrelated frames. Return one complete replacement row; never patch an individual final atlas cell."""
 
 
 def look_row_boundary_contract(row: int) -> str:
@@ -662,6 +778,8 @@ def look_row_prompt(
     direction_list = ", ".join(directions)
     chroma_key = args.chroma_key["hex"]
     chroma_name = args.chroma_key["name"]
+    user_contract = prompt_contract_block(args, f"look-row-{row}")
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     reference_instruction = (
         "The approved cardinal strip is authoritative for the up, screen-right, down, "
         "and screen-left pose families. Interpolate the intermediate directions as "
@@ -676,6 +794,7 @@ def look_row_prompt(
 Use the attached canonical base, completed standard contact sheet, layout guide, and approved four-cardinal strip for identity, scale, registration, spacing, direction semantics, and cross-row continuity. Read `qa/look-mechanics.md` and follow its pet-specific movement and eye/prop mechanics. {reference_instruction}
 
 COHERENT SYNTHESIS LOCK: produce one unified eight-pose row. Do not paste, tile, or independently restyle individual cells. Every final cell must be drawn together with the same face construction, body proportions, line/render quality, lighting, materials, scale, baseline, and registration.
+{user_block}
 
 Output exactly 8 complete full-body frames in this exact left-to-right order: {direction_list}. Degrees are clockwise: 000 is up, 090 right, 180 down, and 270 left. Neutral/front is not part of this row.
 
@@ -702,9 +821,12 @@ def retry_look_row_prompt(
     direction_list = ", ".join(directions)
     chroma_key = args.chroma_key["hex"]
     chroma_name = args.chroma_key["name"]
+    user_contract = prompt_contract_block(args, f"look-row-{row}")
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     return f"""Create Codex v2 pet look row {row} for `{args.pet_id}` as exactly 8 full-body frames in this order: {direction_list}.
 
 Use the canonical base, standard contact sheet, layout guide, approved four-cardinal strip, and `qa/look-mechanics.md`. Draw the complete eight-pose row as one coherent animation family, interpolating even 22.5-degree steps between the cardinal pose families. Keep the same pet identity, face construction, materials, palette, markings, and props. Each direction must read correctly at pet size and join continuously at the 000 and 180 boundaries.
+{user_block}
 
 {look_row_axis_contract(row)}
 
@@ -717,12 +839,33 @@ Use the canonical base, standard contact sheet, layout guide, approved four-card
 Use a flat pure {chroma_name} {chroma_key} background. One complete unclipped pose per invisible slot. No whole-sprite rotation, replacement eyes, labels, guide marks, shadows, glows, scenery, detached effects, or {chroma_key} colors in the pet."""
 
 
+def repair_look_row_prompt(
+    args: argparse.Namespace,
+    row: int,
+    directions: list[str],
+) -> str:
+    state = f"look-row-{row}"
+    direction_list = ", ".join(directions)
+    user_contract = prompt_contract_block(args, state)
+    user_block = f"\n{user_contract}\n" if user_contract else ""
+    return f"""Repair the complete coherent Codex v2 pet look row `{state}` for `{args.pet_id}`.
+
+DIAGNOSED FAILURE: <replace this placeholder with one evidence-backed row, direction, boundary, identity, or continuity failure before generation>
+
+CHANGE ONLY: correct the diagnosed failure while preserving every accepted direction, canonical identity feature, face construction, asymmetry, material, palette, scale, baseline, planted anchor, lighting, and prop attachment. Keep exactly eight sequential poses in this order: {direction_list}.
+{user_block}
+Use the failed coherent row as the edit target, the canonical base as identity authority, the approved cardinal strip for direction meaning, and adjacent completed look-row evidence for boundary continuity. Redraw the complete eight-pose family together; never patch or independently restyle one final cell. Do not add polish or alter a passing direction merely because it could look different."""
+
+
 def look_cardinal_prompt(args: argparse.Namespace) -> str:
     chroma_key = args.chroma_key["hex"]
     chroma_name = args.chroma_key["name"]
+    user_contract = prompt_contract_block(args, "look-cardinals")
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     return f"""Create one horizontal four-cardinal anchor strip for Codex pet `{args.pet_id}`.
 
 Use the attached canonical base, completed standard contact sheet, and layout guide for exact identity, style, scale, baseline, face construction, materials, palette, markings, props, and spacing. Read `qa/look-mechanics.md` and use the pet's natural gaze mechanism.
+{user_block}
 
 Output exactly four centered complete full-body poses in this exact left-to-right order: `000 up`, `090 screen-right`, `180 down`, `270 screen-left`. Screen-left and screen-right always mean the viewer's image edges, never the character's own left or right.
 
@@ -740,6 +883,8 @@ def look_cardinal_repair_prompt(
 ) -> str:
     chroma_key = args.chroma_key["hex"]
     chroma_name = args.chroma_key["name"]
+    user_contract = prompt_contract_block(args, "look-cardinals")
+    user_block = f"\n{user_contract}\n" if user_contract else ""
     screen_rule = {
         "000": "Keep the face broadly frontal and point the eyes and natural head mechanism toward the TOP edge.",
         "090": "Put the nose tip, pupils, face surface, or natural aiming feature on the screen-right side of the head center.",
@@ -749,6 +894,7 @@ def look_cardinal_repair_prompt(
     return f"""Repair one cardinal anchor for Codex pet `{args.pet_id}`: `{label}` means looking {expected_direction}.
 
 Use the canonical base, completed standard contact sheet, approved cardinal-strip cells, and `qa/look-mechanics.md` for identity, scale, registration, and pet-specific gaze mechanics. {screen_rule} Screen coordinates are viewer-relative.
+{user_block}
 
 Output one centered complete full-body pose on a flat pure {chroma_name} {chroma_key} background with generous padding. Keep the feet/base and lower body registered to the approved anchors. The requested cardinal must be unmistakable at final 192x208 display size.
 
@@ -758,11 +904,32 @@ Do not rotate, skew, or tilt the whole sprite to fake gaze. Do not add replaceme
 def make_jobs(
     run_dir: Path,
     copied_refs: list[dict[str, object]],
+    copied_state_refs: list[dict[str, object]],
 ) -> list[dict[str, object]]:
     reference_inputs = [
-        {"path": rel(Path(str(ref["copied_path"])), run_dir), "role": "pet reference"}
-        for ref in copied_refs
+        {
+            "path": rel(Path(str(ref["copied_path"])), run_dir),
+            "role": (
+                f"pet identity evidence {index}: use for visible markings, "
+                "proportions, material, and stable accessories; do not copy photo "
+                "framing or background"
+            ),
+        }
+        for index, ref in enumerate(copied_refs, start=1)
     ]
+    state_reference_inputs: dict[str, list[dict[str, str]]] = {}
+    for ref in copied_state_refs:
+        state = str(ref["state"])
+        state_reference_inputs.setdefault(state, []).append(
+            {
+                "path": rel(Path(str(ref["copied_path"])), run_dir),
+                "role": (
+                    f"state-specific reference for {state}: {ref['role']}; use only "
+                    "for this prompt family and do not import unrelated composition"
+                ),
+            }
+        )
+    base_inputs = [*reference_inputs, *state_reference_inputs.get("base", [])]
     identity_reference_paths = [CANONICAL_BASE_PATH]
     jobs: list[dict[str, object]] = [
         {
@@ -770,12 +937,12 @@ def make_jobs(
             "kind": "base-pet",
             "status": "pending",
             "prompt_file": "prompts/base-pet.md",
-            "input_images": reference_inputs,
+            "input_images": base_inputs,
             "output_path": "decoded/base.png",
             "depends_on": [],
             "generation_skill": "$imagegen",
-            "requires_grounded_generation": bool(reference_inputs),
-            "allow_prompt_only_generation": not reference_inputs,
+            "requires_grounded_generation": bool(base_inputs),
+            "allow_prompt_only_generation": not base_inputs,
         }
     ]
     for state, _row, frames, _purpose in ROWS:
@@ -809,8 +976,10 @@ def make_jobs(
                 "status": "pending",
                 "prompt_file": f"prompts/rows/{state}.md",
                 "retry_prompt_file": f"prompts/row-retries/{state}.md",
+                "repair_prompt_file": f"prompts/row-repairs/{state}.md",
                 "input_images": [
                     *reference_inputs,
+                    *state_reference_inputs.get(state, []),
                     {
                         "path": f"{LAYOUT_GUIDE_DIR}/{state}.png",
                         "role": f"layout guide for {frames} frame slots; use for spacing only, do not copy guide lines",
@@ -845,6 +1014,7 @@ def make_jobs(
             },
             "input_images": [
                 *reference_inputs,
+                *state_reference_inputs.get("look-cardinals", []),
                 {
                     "path": f"{LAYOUT_GUIDE_DIR}/look-cardinals.png",
                     "role": "layout guide for four cardinal slots; use for spacing only, do not copy guide lines",
@@ -897,8 +1067,10 @@ def make_jobs(
                 "status": "pending",
                 "prompt_file": f"prompts/rows/{state}.md",
                 "retry_prompt_file": f"prompts/row-retries/{state}.md",
+                "repair_prompt_file": f"prompts/row-repairs/{state}.md",
                 "input_images": [
                     *reference_inputs,
+                    *state_reference_inputs.get(state, []),
                     {
                         "path": f"{LAYOUT_GUIDE_DIR}/{state}.png",
                         "role": "layout guide for 8 direction slots; use for spacing only, do not copy guide lines",
@@ -957,8 +1129,50 @@ def main() -> None:
     )
     parser.add_argument("--description", default="")
     parser.add_argument("--reference", action="append", default=[])
+    parser.add_argument(
+        "--state-reference",
+        action="append",
+        default=[],
+        help=(
+            "Reference used by one prompt family only, formatted "
+            "STATE=/absolute/path::ROLE. May be passed multiple times."
+        ),
+    )
     parser.add_argument("--output-dir", default="")
     parser.add_argument("--pet-notes", default="")
+    parser.add_argument(
+        "--identity-anchor",
+        action="append",
+        default=[],
+        help=(
+            "Visible trait that must keep its body side, shape, and asymmetry. "
+            "May be passed multiple times."
+        ),
+    )
+    parser.add_argument(
+        "--required-visible-detail",
+        action="append",
+        default=[],
+        help=(
+            "Explicit user-required detail that belongs to the pet in every state "
+            "and must remain recognizable at final size. May be passed multiple times."
+        ),
+    )
+    parser.add_argument(
+        "--state-required-detail",
+        action="append",
+        default=[],
+        help=(
+            "Explicit user-required detail scoped to one prompt family, formatted "
+            "STATE=DETAIL; for example running=approved mark on laptop lid."
+        ),
+    )
+    parser.add_argument(
+        "--avoid",
+        action="append",
+        default=[],
+        help="User-rejected visual feature. May be passed multiple times.",
+    )
     parser.add_argument(
         "--brand-name",
         default="",
@@ -996,6 +1210,7 @@ def main() -> None:
     args = parser.parse_args()
 
     raw_reference_paths = [Path(raw_path).expanduser().resolve() for raw_path in args.reference]
+    raw_state_references = parse_state_references(args.state_reference)
     raw_brand_discovery_path = (
         Path(args.brand_discovery_file).expanduser().resolve()
         if args.brand_discovery_file.strip()
@@ -1012,6 +1227,12 @@ def main() -> None:
     args.brand_name = compact(args.brand_name)
     args.brand_brief = compact(args.brand_brief)
     args.brand_source = [compact(source) for source in args.brand_source if compact(source)]
+    args.identity_anchor = compact_list(args.identity_anchor)
+    args.required_visible_detail = compact_list(args.required_visible_detail)
+    args.state_required_detail = parse_state_required_details(
+        args.state_required_detail
+    )
+    args.avoid = compact_list(args.avoid)
     if not args.pet_id:
         raise SystemExit("pet id must contain at least one letter or digit")
 
@@ -1028,12 +1249,14 @@ def main() -> None:
     prompt_dir = run_dir / "prompts"
     row_prompt_dir = prompt_dir / "rows"
     row_retry_prompt_dir = prompt_dir / "row-retries"
+    row_repair_prompt_dir = prompt_dir / "row-repairs"
     look_anchor_repair_prompt_dir = prompt_dir / "look-anchor-repairs"
     for directory in [
         ref_dir,
         prompt_dir,
         row_prompt_dir,
         row_retry_prompt_dir,
+        row_repair_prompt_dir,
         look_anchor_repair_prompt_dir,
         run_dir / "decoded",
         run_dir / "qa",
@@ -1053,6 +1276,24 @@ def main() -> None:
         meta["copied_path"] = str(copied)
         copied_refs.append(meta)
         copied_ref_paths.append(copied)
+
+    copied_state_refs: list[dict[str, object]] = []
+    state_ref_dir = ref_dir / "state"
+    for index, state_ref in enumerate(raw_state_references, start=1):
+        source = Path(str(state_ref["source_path"]))
+        if not source.is_file():
+            raise SystemExit(f"state reference not found: {source}")
+        state = str(state_ref["state"])
+        suffix = source.suffix.lower() or ".png"
+        copied = state_ref_dir / f"{state}-{index:02d}{suffix}"
+        copied.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, copied)
+        meta = image_metadata(copied)
+        meta["source_path"] = str(source)
+        meta["copied_path"] = str(copied)
+        meta["state"] = state
+        meta["role"] = str(state_ref["role"])
+        copied_state_refs.append(meta)
 
     brand_discovery_path = ""
     if raw_brand_discovery_path is not None:
@@ -1090,8 +1331,13 @@ def main() -> None:
             {**guide, "path": rel(Path(str(guide["path"])), run_dir)} for guide in layout_guides
         ],
         "references": copied_refs,
+        "state_references": copied_state_refs,
         "chroma_key": args.chroma_key,
         "pet_notes": args.pet_notes,
+        "identity_anchors": args.identity_anchor,
+        "required_visible_details": args.required_visible_detail,
+        "state_required_details": args.state_required_detail,
+        "avoid": args.avoid,
         "style_preset": args.style_preset,
         "style_notes": args.style_notes,
         "style_contract": args.style_contract,
@@ -1117,6 +1363,10 @@ def main() -> None:
             row_retry_prompt_dir / f"{state}.md",
             retry_row_prompt(args, state, row, frames, purpose),
         )
+        write_text(
+            row_repair_prompt_dir / f"{state}.md",
+            repair_row_prompt(args, state, row, frames, purpose),
+        )
     for state, row, directions, _purpose in LOOK_ROWS:
         write_text(
             row_prompt_dir / f"{state}.md",
@@ -1125,6 +1375,10 @@ def main() -> None:
         write_text(
             row_retry_prompt_dir / f"{state}.md",
             retry_look_row_prompt(args, row, directions),
+        )
+        write_text(
+            row_repair_prompt_dir / f"{state}.md",
+            repair_look_row_prompt(args, row, directions),
         )
     write_text(prompt_dir / "look-cardinals.md", look_cardinal_prompt(args))
     for label, expected_direction in LOOK_CARDINALS:
@@ -1137,7 +1391,7 @@ def main() -> None:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "run_dir": str(run_dir),
         "primary_generation_skill": "$imagegen",
-        "jobs": make_jobs(run_dir, copied_refs),
+        "jobs": make_jobs(run_dir, copied_refs, copied_state_refs),
     }
     (run_dir / "imagegen-jobs.json").write_text(json.dumps(jobs, indent=2) + "\n", encoding="utf-8")
 

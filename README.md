@@ -27,6 +27,8 @@ Hatch Pet then:
 6. regenerates only the failed row when a gate fails;
 7. packages and installs a Codex v2 pet.
 
+The generation layer uses a tested prompt contract: every reference has one role, identity/asymmetry is locked separately from the one allowed state change, rows must loop at tiny UI size, and repairs change only an evidence-backed failure. See [`docs/PROMPT_BENCHMARK.md`](docs/PROMPT_BENCHMARK.md) for the official and community implementations reviewed.
+
 ## Install the skill
 
 The easiest route is to ask Codex:
@@ -67,6 +69,7 @@ A complete new pet is a multi-stage generation job: the initial plan contains th
 - at least one full-body or side view;
 - views that reveal unique markings, ears, tail, paws, or accessories;
 - optional name, personality, energy level, style, and work-state prop.
+- optional explicit identity anchors, permanent or state-scoped final-size details, and avoidances (for example “keep the left ear patch,” “show the approved laptop mark only while working,” or “no colored halo”).
 
 The skill can proceed from one good photo, but it reports the resulting identity-confidence limitation. It never mixes multiple animals silently.
 
