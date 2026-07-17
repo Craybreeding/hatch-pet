@@ -2,7 +2,8 @@
 
 Turn a few pet photos into a complete, installable Codex companion.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Project license: MIT](https://img.shields.io/badge/project-MIT-yellow.svg)](LICENSE)
+[![Upstream license: Apache-2.0](https://img.shields.io/badge/upstream-Apache--2.0-blue.svg)](skill/hatch-pet/LICENSE.txt)
 
 Hatch Pet is a reusable Codex skill. A user supplies 3–5 photos of one animal and, optionally, a short personality note. The skill locks the pet's identity, generates the complete Codex v2 animation contract, repairs failed states, validates the atlas, and installs the finished pet locally.
 
@@ -96,7 +97,7 @@ The skill can proceed from one good photo, but it reports the resulting identity
 
 ## How Codex was used
 
-The core workflow was built and exercised in Codex with GPT-5.6 Sol during OpenAI Build Week. Codex turned the photo and behavior brief into an explicit identity/animation contract, prepared bounded visual jobs, assembled and repaired atlas rows, measured continuity and cadence, and ran deterministic plus independent visual QA. The human owner made the recognition, personality, motion-density, and final acceptance decisions.
+The Build Week extensions were built and exercised in Codex with GPT-5.6 Sol. Starting from the disclosed upstream workflow, Codex helped turn real photo and behavior observations into an explicit identity/animation contract, prepare bounded visual jobs, assemble and repair v2 atlas rows, measure continuity and cadence, build safer installation tooling, and run deterministic plus independent visual QA. The human owner made the recognition, personality, privacy, motion-density, and final acceptance decisions.
 
 ## Verify
 

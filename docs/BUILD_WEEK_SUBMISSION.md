@@ -70,7 +70,7 @@ The currently verified runtime is Codex Desktop on macOS. Windows remains explic
 - [x] Installation, supported-platform, and judge test instructions
 - [x] Timed English demo script with required Codex/GPT-5.6 narration
 - [x] Open-source baseline and Build Week delta documented
-- [ ] Prompt-hardening and attribution PRs integrated without regression
+- [x] Prompt-hardening and attribution changes combined in the integration candidate
 - [ ] At least one non-Mika pet run recorded using [`GENERICITY_EVIDENCE.md`](GENERICITY_EVIDENCE.md)
 - [ ] Entrant confirms legal-age, residence, conflicts, ownership, and authorization declarations
 - [ ] Primary build thread `/feedback` Session ID copied into the private Devpost form
