@@ -1,72 +1,84 @@
-# OpenAI Build Week submission draft
+# OpenAI Build Week submission plan
 
-Status as of 2026-07-17: the reusable skill, reference pet, installer, and QA evidence are packaged for repository review. **Do not submit the Devpost eligibility declaration until the entrant confirms a genuine supported-country residence or eligible organization.**
+Status as of 2026-07-17: the public repository, installable Mika reference, verifier, installer, and QA artifacts are available. The remaining work is submission evidence and entrant-controlled actions. **Do not submit an eligibility declaration until the entrant confirms it truthfully.**
 
 ## Recommended entry
 
-- **Title:** Hatch Pet — turn your animal photos into a Codex companion
+- **Title:** Hatch Pet — your real pet, alive in Codex
 - **Track:** Apps for Your Life
-- **Tagline:** Upload a few photos. Hatch a recognizably yours, state-aware Codex pet.
-- **Repository:** <https://github.com/Craybreeding/hatch-pet> (public, MIT licensed)
-- **Codex build evidence:** preserved locally; add a shareable task link to the submission form before filing.
-- **Model evidence:** the local Codex thread record identifies the core build as `gpt-5.6-sol` with `xhigh` reasoning.
+- **Tagline:** Upload 3–5 photos. Hatch a recognizable, state-aware Codex companion with your animal's identity and personality.
+- **Repository:** <https://github.com/Craybreeding/hatch-pet>
+- **Entrant posture:** individual builder or genuine team representative. Treat "startup" as background only; do not name an organization as the entrant without confirming the exact entity and authorization.
+- **Primary evidence:** public repository, dated commits after 2026-07-13, a working Codex Desktop pet, deterministic validation artifacts, and the primary `/feedback` Codex Session ID.
+- **Model evidence:** the primary build thread used Codex with GPT-5.6 Sol. GPT-5.6 was a build-time reasoning and implementation collaborator; Hatch Pet does not claim to call a hosted model at pet runtime.
 
-## Submission description
+Use the prepared copy in [`DEVPOST_SUBMISSION_COPY.md`](DEVPOST_SUBMISSION_COPY.md) and the timed recording plan in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
 
-Hatch Pet is a reusable Codex skill that turns three to five photos of one animal, plus an optional personality note, into a complete Codex Desktop companion. It treats the photos as an identity set rather than isolated image prompts: the skill records the animal's face, markings, eyes, body proportions, tail, and other signature details, then carries that identity through nine software-state animations and sixteen renderer-selected gaze directions.
+## Why this track
 
-The result is not just a generated character sheet. Hatch Pet maps personality to cadence and motion, assembles the exact Codex v2 atlas, validates geometry and transparency, checks continuity and cardinal directions, asks isolated reviewers to catch visual reversals, and regenerates only failed rows. A local installer verifies the package, preserves a timestamped backup of any existing version, and installs the pet under the user's Codex home.
+Hatch Pet is implemented as a Codex skill, but the product outcome is personal rather than developer infrastructure: it lets an everyday Codex user bring a real animal they care about into the interface. The emotional use case, personalization, and visible desktop experience fit **Apps for Your Life** better than Developer Tools.
 
-Mika, a quiet calico cat, is the included reference implementation and regression example—not the product. Her build exposed the general problems this skill now handles: drifting markings, an overactive idle loop, a reversed left gaze, cross-cell tail fragments, and a laptop that initially looked pasted onto the work animation even though structural checks passed.
+## Product in one paragraph
 
-Source photographs remain local to the run and are not included in the final pet package. Hatch Pet contains no telemetry, credentials, or network service.
+Hatch Pet turns three to five photos of one animal, plus an optional personality note, into an installable Codex Desktop companion. It treats the photos as one identity set, locks signature features, maps temperament to motion cadence, generates nine software-state animations and sixteen gaze directions, validates the exact Codex v2 atlas, repairs only failed rows, and installs the result with checksum verification, backup, rollback, and post-install readback. Source photos remain local and are not included in the pet package.
 
-## Why it fits the judging criteria
+## Honest upstream and submission-period disclosure
 
-- **Technological implementation:** a complete Codex skill, deterministic atlas pipeline, package verifier, non-destructive installer, automated tests, visual-review protocol, and a working v2 reference package.
-- **Design:** a photo-to-identity contract plus personality-to-motion mapping, so generated pets remain recognizable and behave differently without breaking Codex state semantics.
-- **Potential impact:** any Codex user can turn an animal they care about into a quiet, glanceable companion without hand-tuning every animation row.
-- **Quality of idea:** combines personal identity, software-state legibility, and a repairable visual QA workflow rather than stopping at one attractive generated sprite.
+OpenAI published an Apache-2.0 curated `hatch-pet` skill before Build Week. This entry is an extension of that baseline, not a claim that the original 8x9 workflow was invented during the event.
 
-## Submission-period record
+The work submitted for judging is the meaningful post-2026-07-13 extension:
 
-The core workflow and Mika reference were created after the submission period opened on 2026-07-13:
+- multi-photo real-animal identity sets and asymmetry locks;
+- personality-to-motion cadence and tiny-UI legibility guidance;
+- a Codex v2 8x11 atlas with sixteen renderer-selected look directions;
+- evidence-scoped prompt and repair contracts;
+- deterministic geometry, transparency, continuity, direction, and package validation;
+- independent visual QA and minimal-row regeneration;
+- non-destructive install, checksum readback, backup, and rollback;
+- a working Mika reference package plus judge-ready test instructions.
 
-- **2026-07-15:** created the initial generic Hatch Pet workflow while producing Mika: identity lock, nine semantic rows, sixteen directions, v2 atlas validation, blind direction QA, and local install.
-- **2026-07-16:** measured real Codex idle timing and repaired the generic cadence guidance after Mika's first loop was too active.
-- **2026-07-17:** repaired the work-state prop-contact contract, formalized the three-to-five-photo intake, added reusable verification and installation tools, and packaged Mika as a replaceable example.
+Inherited upstream files retain Apache-2.0 attribution; new project material is MIT-licensed. Merge and verify the attribution change before submission.
 
-The submission should describe only this post-2026-07-13 work.
+## Codex and GPT-5.6 contribution
+
+Codex with GPT-5.6 Sol was used for substantive product and engineering work, not decorative copy generation. It helped turn pet photographs and behavior notes into explicit identity and animation contracts, isolate state-specific requirements, structure bounded visual jobs, build deterministic atlas and installer tooling, diagnose failed visual states, add regression tests, and run independent review loops. The human owner made the recognition, personality, privacy, motion-density, and final acceptance decisions.
 
 ## Judge test path
 
-1. Copy `skill/hatch-pet` into the local Codex skills directory.
-2. Upload three to five photos of one animal.
-3. Ask: `Use $hatch-pet to turn these photos into my Codex pet.`
-4. Optionally add a personality note, preferred art direction, or work-state prop.
-5. Review the identity brief before generation.
-6. Inspect the state previews, direction sheet, and validation artifacts.
-7. Run `install_pet.py` on the finished package.
-8. In Codex Desktop, use Settings → Personalization → Pets → Refresh → Select → Wake Pet.
+Fast path, without generating a new animal:
 
-Judges can test the packaging path without generating a new animal by using `examples/mika`.
+1. Install `skill/hatch-pet` with `$skill-installer` or copy it into the local Codex skills directory.
+2. Verify and install `examples/mika` using the documented dry-run path.
+3. In Codex Desktop, use Settings → Personalization → Pets → Refresh → Select → Wake Pet.
 
-## Remaining submission gates
+Full creation path:
 
-- [x] Reusable photo-to-pet skill
-- [x] Working installable reference project
-- [x] Core workflow built with Codex and GPT-5.6 during the submission period
-- [x] English description
-- [x] Installation and testing path
-- [x] Local primary Codex build record retained
-- [x] QA evidence and sample media
-- [ ] Entrant eligibility confirmed truthfully
-- [x] Repository visibility, license, and judge access confirmed
-- [ ] Shareable Codex task link confirmed for judges
-- [ ] Real Codex Desktop screen recording captured after Refresh → Select → Wake Pet
-- [ ] Public YouTube demo with English audio uploaded
-- [ ] Devpost form reviewed and submitted
+1. Upload three to five authorized photos of one animal.
+2. Ask: `Use $hatch-pet to turn these photos into my Codex pet.`
+3. Optionally add one sentence about personality, art direction, or a work-state prop.
+4. Review the identity brief, state previews, direction sheet, and final QA artifacts.
+5. Install only the verified run-local package with `install_pet.py`.
+
+The currently verified runtime is Codex Desktop on macOS. Windows remains explicitly unverified.
+
+## Submission gates
+
+- [x] Public repository and anonymous install path
+- [x] Working installable reference package
+- [x] Post-2026-07-13 Codex and GPT-5.6 build evidence
+- [x] English Devpost copy
+- [x] Installation, supported-platform, and judge test instructions
+- [x] Timed English demo script with required Codex/GPT-5.6 narration
+- [x] Open-source baseline and Build Week delta documented
+- [ ] Prompt-hardening and attribution PRs integrated without regression
+- [ ] At least one non-Mika pet run recorded using [`GENERICITY_EVIDENCE.md`](GENERICITY_EVIDENCE.md)
+- [ ] Entrant confirms legal-age, residence, conflicts, ownership, and authorization declarations
+- [ ] Primary build thread `/feedback` Session ID copied into the private Devpost form
+- [ ] Real Codex Desktop capture recorded with consented assets
+- [ ] Public YouTube video under three minutes uploaded with English audio
+- [ ] Devpost draft reviewed against the live form
+- [ ] Entrant gives action-time confirmation for final submission
 
 Official submission deadline: 2026-07-21 17:00 PT (2026-07-22 08:00 Asia/Shanghai). The optional credit request closes 2026-07-17 12:00 PT (2026-07-18 03:00 Asia/Shanghai), while supplies last and subject to approval.
 
-Official references: <https://openai.devpost.com/>, <https://openai.devpost.com/rules>, <https://openai.devpost.com/details/faqs>, <https://developers.openai.com/api/docs/supported-countries>.
+Official references: <https://openai.com/build-week/>, <https://openai.devpost.com/>, <https://openai.devpost.com/rules>, and <https://openai.devpost.com/details/faqs>.
