@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "persona": "lazy and low-energy",
+  "loop_duration_ms": 6600,
+  "app_frame_durations_ms": [1680, 660, 660, 840, 840, 1920],
+  "motion_event": "one slow blink",
+  "blink_frames": [1, 2],
+  "open_hold_frames": [0, 3, 4, 5],
+  "contiguous_open_hold_ms_across_loop": 5280,
+  "open_hold_rgba_sha256": "85ecb6678ae618f8096083038ed1f7285567f80bbc66c5c885d882b952cfc673",
+  "all_open_hold_frames_exact_match": true,
+  "body_head_ears_paws_tail_locked_during_open_hold": true,
+  "app_timing_preview": "assets/idle-app-timing.gif"
+}

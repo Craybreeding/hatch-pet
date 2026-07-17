@@ -1,2 +1,130 @@
-# hatch-pet
-Turn 3–5 pet photos into a validated, installable Codex companion
+# Hatch Pet
+
+Turn a few pet photos into a complete, installable Codex companion.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+Hatch Pet is a reusable Codex skill. A user supplies 3–5 photos of one animal and, optionally, a short personality note. The skill locks the pet's identity, generates the complete Codex v2 animation contract, repairs failed states, validates the atlas, and installs the finished pet locally.
+
+Mika, a quiet calico cat, is the first reference implementation—not the product itself.
+
+## The user experience
+
+Example request:
+
+```text
+Use $hatch-pet to turn these four photos of Baozi into my Codex pet.
+He is sleepy, clingy, and only gets energetic when I start working.
+```
+
+Hatch Pet then:
+
+1. reads the photos as an identity set rather than independent style prompts;
+2. records species, face, coat, eyes, body proportions, tail, and signature markings;
+3. maps the personality to motion amplitude and cadence;
+4. creates nine semantic animation rows and sixteen look directions;
+5. runs structural, visual, continuity, cardinal-direction, transparency, and persona QA;
+6. regenerates only the failed row when a gate fails;
+7. packages and installs a Codex v2 pet.
+
+## Install the skill
+
+The easiest route is to ask Codex:
+
+```text
+Use $skill-installer to install the skill from
+https://github.com/Craybreeding/hatch-pet/tree/main/skill/hatch-pet
+```
+
+The skill becomes available on the next turn. To install it manually instead:
+
+```bash
+git clone https://github.com/Craybreeding/hatch-pet.git
+cd hatch-pet
+
+SKILLS_HOME="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$SKILLS_HOME/hatch-pet"
+cp -R skill/hatch-pet/. "$SKILLS_HOME/hatch-pet/"
+```
+
+Restart or refresh Codex skills, upload 3–5 photos of one pet, then invoke `$hatch-pet`.
+
+The skill uses Codex's installed `$imagegen` skill for visual generation and bundled deterministic Python scripts for atlas work and QA.
+
+## Requirements and expectations
+
+- Codex Desktop on macOS; Windows has not yet been verified;
+- the built-in `$imagegen` and `$skill-installer` skills;
+- Python with Pillow for atlas scripts; Codex's bundled Python is supported;
+- `jq` on `PATH` for the operator commands in the full workflow.
+
+A complete new pet is a multi-stage generation job: the initial plan contains thirteen visual jobs, followed by deterministic assembly and visual review. Runtime and image-generation usage vary with repairs, so it is not an instant or quota-free operation. The bundled Mika package lets you test verification and installation without generating a new animal first.
+
+## Inputs
+
+- one animal, preferably shown in 3–5 clear photos;
+- at least one readable face/front view;
+- at least one full-body or side view;
+- views that reveal unique markings, ears, tail, paws, or accessories;
+- optional name, personality, energy level, style, and work-state prop.
+
+The skill can proceed from one good photo, but it reports the resulting identity-confidence limitation. It never mixes multiple animals silently.
+
+## Outputs
+
+- `pet.json` with `spriteVersionNumber: 2`;
+- `spritesheet.webp`, exactly `1536×2288`;
+- nine standard state previews;
+- a labeled sixteen-direction QA sheet;
+- deterministic validation and visual-review artifacts;
+- an installed package under `${CODEX_HOME:-$HOME/.codex}/pets/<pet-id>/`.
+
+## Reference implementation
+
+[`examples/mika`](examples/mika) contains the finished Mika package and selected QA evidence. Original pet photographs are deliberately excluded.
+
+| Quiet idle | Focused work |
+| --- | --- |
+| ![Mika's low-motion idle](examples/mika/assets/idle-app-timing.gif) | ![Mika working at a small laptop](examples/mika/assets/working.gif) |
+
+![Mika state atlas](examples/mika/assets/contact-sheet.png)
+
+## How Codex was used
+
+The core workflow was built and exercised in Codex with GPT-5.6 Sol during OpenAI Build Week. Codex turned the photo and behavior brief into an explicit identity/animation contract, prepared bounded visual jobs, assembled and repaired atlas rows, measured continuity and cadence, and ran deterministic plus independent visual QA. The human owner made the recognition, personality, motion-density, and final acceptance decisions.
+
+## Verify
+
+Load the bundled workspace dependencies and set `PYTHON` to the returned Python path. The bundled runtime has Pillow for the product scripts but may not include pytest, so create an isolated test environment from the checked-in requirements:
+
+```bash
+TEST_ENV="$(mktemp -d)/hatch-pet-venv"
+"$PYTHON" -m venv "$TEST_ENV"
+"$TEST_ENV/bin/python" -m pip install -r requirements-dev.txt
+"$TEST_ENV/bin/python" -m pytest skill/hatch-pet/tests -q
+"$PYTHON" skill/hatch-pet/scripts/verify_pet_package.py examples/mika --require-checksum
+"$PYTHON" skill/hatch-pet/scripts/validate_atlas.py \
+  examples/mika/spritesheet.webp \
+  --json-out /tmp/hatch-pet-mika-validation.json \
+  --chroma-key '#00FF00' \
+  --require-v2
+```
+
+To test installation without touching a real Codex home:
+
+```bash
+"$PYTHON" skill/hatch-pet/scripts/install_pet.py \
+  examples/mika \
+  --codex-home "$(mktemp -d)"
+```
+
+## Privacy and scope
+
+- Source photographs stay in the local run and are excluded from the final pet package.
+- Generated pets contain no telemetry, credentials, or network calls.
+- Codex Desktop on macOS is the currently verified runtime; Windows is not yet claimed.
+- Repository code and bundled example assets are released under the [MIT License](LICENSE).
+
+Hatch Pet is an independent community project and is not affiliated with or endorsed by OpenAI.
+
+Build Week submission notes live in [`docs/BUILD_WEEK_SUBMISSION.md`](docs/BUILD_WEEK_SUBMISSION.md).
