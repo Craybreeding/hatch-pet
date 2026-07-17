@@ -1,3 +1,4 @@
+# Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project.
 interface:
   display_name: "Hatch Pet"
   short_description: "Turn pet photos into validated Codex companions"
