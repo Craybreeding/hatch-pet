@@ -8,6 +8,7 @@ Snow is the second complete individual-pet run produced by Hatch Pet and the fir
 - state repair evidence: running-left was resynthesized after independent QA caught split tails; jumping and review use stable source-scale extraction
 - direction evidence: all four cardinals and all horizontal blind pairs passed; `112.5°` and `135°` retain documented minor vertical ambiguity at blind thumbnail size
 - final QA: native-size atlas and nine GIF previews pass without visible chroma fringe
+- recognition feedback: pass; a person familiar with the source photos confirmed that Snow closely resembles the photographed cat
 - package SHA-256: `924188084bf79263245ad4601fec059541bdac14e337ab1256ab4513c75247b8`
 
 Install into an isolated test home:

@@ -17,7 +17,7 @@ Mika proves that the complete pipeline can work; she does not by herself prove t
 | Atlas validation | pass, v2 1536x2288, no structural warnings |
 | Package verification | pass, SHA-256 `924188084bf79263245ad4601fec059541bdac14e337ab1256ab4513c75247b8` |
 | Install/readback | pass; installed hash matches approved candidate |
-| Owner recognition | pending explicit recognition reply; not used as a completed generalization claim |
+| Owner recognition | pass; a person familiar with the source photos explicitly confirmed recognizability on 2026-07-20; exact reply retained privately |
 | Publication scope | generated package and selected QA assets only; no source photos or metadata |
 
 ## Recommended test set
