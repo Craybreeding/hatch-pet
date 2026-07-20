@@ -1,3 +1,5 @@
+<!-- Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project. -->
+
 # Codex V2 Pet Contract
 
 ## Sprite Atlas

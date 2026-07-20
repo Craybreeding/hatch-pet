@@ -6,8 +6,8 @@ Mika is the first full reference implementation produced by Hatch Pet.
 - persona: quiet, lazy, observant; alert while working
 - v2 atlas: `1536×2288`
 - idle cadence: one slow blink in a measured 6.6-second Codex loop
-- work state: both front paws maintain physical keyboard contact
-- package SHA-256: `f0a0cde7b30ac5886aa57c5ca7cfeb438fbd99bfbae62c6d4763deab32d116ed`
+- work state: both front paws maintain physical keyboard contact with a silver MacBook Air; the user-required Apple mark remains visible and the final sprite has no colored rim/halo
+- package SHA-256: `581ea466e51267e8653b25beb2ce0183b94f047d2d1c33bf0853b9fee6ad00bb`
 
 Install into an isolated test home:
 

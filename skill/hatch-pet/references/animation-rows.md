@@ -1,3 +1,5 @@
+<!-- Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project. -->
+
 # V2 Animation Rows
 
 Every newly hatched pet uses an 8-column x 11-row atlas with 192x208 cells. The final atlas is 1536x2288 and uses `spriteVersionNumber: 2`.

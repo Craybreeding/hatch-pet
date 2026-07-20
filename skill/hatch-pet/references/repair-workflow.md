@@ -1,6 +1,6 @@
 # Existing Pet Repair Workflow
 
-Use this reference when a packaged pet needs one standard row or one coherent look row repaired. Read `qa-rubric.md`, `worker-prompts.md`, and, for rows 9-10, `look-direction-workflow.md`.
+Use this reference when a packaged pet needs one standard row or one coherent look row repaired. Read `prompt-contract.md`, `qa-rubric.md`, `worker-prompts.md`, and, for rows 9-10, `look-direction-workflow.md`.
 
 ## Scope and backup
 
@@ -8,6 +8,7 @@ Use this reference when a packaged pet needs one standard row or one coherent lo
 - Copy the accepted installed manifest, spritesheet, and checksum into the run backup area before replacement; never edit the live package in place.
 - Repair the smallest packaging-eligible unit: one complete standard row or one complete coherent eight-frame look row.
 - Preserve every unaffected cell exactly. Never rebuild the whole pet for a one-row defect.
+- Classify the failure before generation. Use the prepared `repair_prompt_file`, replace its `DIAGNOSED FAILURE` placeholder with one evidence-backed condition, and attach the current failed row as the edit target. Change only that condition and preserve every passing identity, mark, material, camera, scale, baseline, frame order, loop beat, and non-target frame. A generic “improve/polish/fix this” prompt is not valid.
 
 ## Generate and inspect the replacement
 

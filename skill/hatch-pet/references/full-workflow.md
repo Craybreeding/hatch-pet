@@ -1,6 +1,6 @@
 # Full V2 Pet Workflow
 
-Use this reference for a new pet or an upgrade that must build the complete 8x11 v2 atlas. Read `look-direction-workflow.md`, `worker-prompts.md`, and `qa-rubric.md` with it.
+Use this reference for a new pet or an upgrade that must build the complete 8x11 v2 atlas. Read `prompt-contract.md`, `look-direction-workflow.md`, `worker-prompts.md`, and `qa-rubric.md` with it.
 
 ## Contents
 
@@ -22,8 +22,13 @@ RUN_DIR=/absolute/path/to/run
   --pet-name "<Name>" \
   --description "<one sentence>" \
   --reference /absolute/path/to/reference.png \
+  --state-reference "running=/absolute/path/to/approved-prop.png::approved work prop shape and mark" \
   --output-dir "$RUN_DIR" \
   --pet-notes "<stable identity notes>" \
+  --identity-anchor "<visible asymmetric or signature trait and body side>" \
+  --required-visible-detail "<permanent explicit user requirement, when applicable>" \
+  --state-required-detail "running=<work-state-only requirement, when applicable>" \
+  --avoid "<explicit visual rejection, when applicable>" \
   --style-preset auto \
   --style-notes "<optional notes>"
 ```
@@ -32,10 +37,12 @@ Omit optional flags that do not apply. For a bare brand request, complete `brand
 
 Use `--force` only for an intentional rerun after inspecting the existing run folder and deciding which prior artifacts may be replaced. Omit it for a fresh run.
 
+Use repeated identity/detail/avoid/reference flags as needed. Only put evidence-backed stable traits in identity anchors. Use `--required-visible-detail` only for a permanent feature and `--state-required-detail STATE=DETAIL` for a prop or mark that belongs to one state. Pair the latter with `--state-reference STATE=/absolute/path::ROLE` when visual grounding is needed. For a brand mark, the user must explicitly require it and supply or approve its reference.
+
 Inspect the job graph directly:
 
 ```bash
-jq '.jobs[] | {id,kind,status,depends_on,prompt_file,retry_prompt_file,input_images,output_path,derivation_policy}' "$RUN_DIR/imagegen-jobs.json"
+jq '.jobs[] | {id,kind,status,depends_on,prompt_file,retry_prompt_file,repair_prompt_file,input_images,output_path,derivation_policy}' "$RUN_DIR/imagegen-jobs.json"
 ```
 
 ## Execute the visual job graph
@@ -50,6 +57,8 @@ Use one lightweight `$imagegen` worker per ready visual job. Keep no more than t
 6. Generate row 9, register and QA it immediately, then generate row 10 using the approved cardinals plus completed row 9.
 
 Every row job must attach all `input_images` listed in the manifest, including the canonical base and the matching layout guide. Only `base` may be prompt-only. If `$imagegen` returns a transport-level Bad Request, retry that same row once with `retry_prompt_file`; do not switch generation paths.
+
+`retry_prompt_file` is only for a transport retry. When visual or deterministic QA finds a source-image defect, use `repair_prompt_file`: replace its `DIAGNOSED FAILURE` placeholder with one concrete evidence-backed failure, attach the failed row as the edit target, and change only that condition. Preserve every passing property. If the same root failure recurs twice, change strategy instead of adding more generic negative wording.
 
 After selection, copy the exact output before marking the job complete:
 
@@ -187,7 +196,7 @@ Run the single deterministic edge cleanup on the completed 8x11 atlas. Never des
   --json-out "$RUN_DIR/qa/chroma-despill-extended.json"
 ```
 
-The cleanup report is authoritative only when `ok: true` and the required v2 validation also passes. Do not retry imagery or add another cleanup for perceived fringe after both deterministic gates pass.
+The cleanup report is authoritative for hidden contamination only when `ok: true` and the required v2 validation also passes. Do not add a blind second cleanup pass. Still render the exact cleaned pixels at final pet size on an app-like light background and a contrasting neutral background; any visible chroma-colored rim or glow is a visual failure and requires source repair or a fresh single-pass candidate. If the default assembly threshold leaves a visible rim, rebuild a fresh candidate from the approved row sources with a higher evidence-backed `--chroma-threshold`, record that threshold in the run QA, then apply one cleanup pass to that fresh candidate and rerun every downstream check. Never use a second cleanup pass to hide a failed first candidate.
 
 ```bash
 "$PYTHON" "$SKILL_DIR/scripts/validate_atlas.py" \
@@ -199,6 +208,15 @@ The cleanup report is authoritative only when `ok: true` and the required v2 val
 "$PYTHON" "$SKILL_DIR/scripts/make_contact_sheet.py" \
   "$RUN_DIR/final/spritesheet-extended.webp" \
   --output "$RUN_DIR/qa/contact-sheet-extended.png"
+
+rm -rf "$RUN_DIR/qa/final-preview-frames" "$RUN_DIR/qa/previews"
+"$PYTHON" "$SKILL_DIR/scripts/extract_atlas_preview_frames.py" \
+  "$RUN_DIR/final/spritesheet-extended.webp" \
+  --output-dir "$RUN_DIR/qa/final-preview-frames"
+
+"$PYTHON" "$SKILL_DIR/scripts/render_animation_previews.py" \
+  --frames-root "$RUN_DIR/qa/final-preview-frames" \
+  --output-dir "$RUN_DIR/qa/previews"
 
 "$PYTHON" "$SKILL_DIR/scripts/make_direction_qa_sheet.py" \
   "$RUN_DIR/final/spritesheet-extended.webp" \
@@ -242,6 +260,8 @@ Measure continuity only on the same cleaned, validated WebP that will be package
 Record every expected direction in `qa/direction-semantics.json` with `verdict`, `expected`, `observed`, and `reason`, including horizontal and vertical evidence for diagonals. Packaging requires no `fail` verdicts. Apply the major/minor acceptance policy from `references/look-direction-workflow.md`; never override a major failure, and record each accepted minor override in `qa/blind-review-resolution.json`.
 
 Run one independent final visual QA worker on the standard and extended contact sheets, preview GIFs, direction sheet, semantic verdicts, blind validation, continuity, frame review, despill report, and v2 validation. The parent may not self-approve a repaired look direction. This worker must inspect the final post-despill pixels, never a pre-cleanup atlas.
+
+The preview GIFs used by final QA and packaging must come from `qa/final-preview-frames`, sliced from the finalized post-despill WebP. Previews rendered earlier from chroma-key row intermediates are provisional only and must not be retained as final evidence.
 
 Packaging requires:
 

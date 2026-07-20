@@ -1,6 +1,10 @@
+<!-- Derived from OpenAI's curated hatch-pet skill (Apache-2.0); modified in this project. -->
+
 # V2 Pet QA Rubric
 
 Do not package a pet until every section passes.
+
+Review in this order and reject before discussing polish when an earlier gate fails: tiny-size state meaning, loop closure/cadence, identity/asymmetry, scale/baseline, anatomy/prop contact, required visible details, then slicing/chroma/packing safety.
 
 ## Geometry And Package
 
@@ -18,13 +22,16 @@ Do not package a pet until every section passes.
 
 - Silhouette, proportions, face, expression language, material, palette, lighting, markings, and props remain the same across all 11 rows.
 - The pet reads clearly inside a `192x208` cell in the chosen style.
-- No frame introduces an unintended character, object, logo, text, scene, or effect.
+- No frame introduces an unintended character, object, logo, text, scene, or effect. If the user explicitly requires a referenced brand mark on a prop, that exact mark must remain recognizable and consistently placed at final `192x208` size; no other mark may appear.
 - State props have believable contact, perspective, scale, lighting, and occlusion. A laptop does not cover the pet like a pasted overlay, and typing paws/hands visibly meet the keyboard.
+- Every explicit identity anchor preserves its shape, body side, and asymmetry. Every permanent or state-scoped required detail is recognizable at final size in its applicable states without leaking into unrelated states, and every explicit `avoid` condition is absent.
+- No visible chroma-colored fringe, colored outline, or glow remains around the pet or props when rendered at final pet size on both a light app-like background and a contrasting neutral background. A passing cleanup JSON does not override a visible rendered halo.
 
 ## Standard Animation
 
 - Rows `0-8` contain the exact required frame counts and recognizable state semantics.
 - Loops do not pop, reverse cadence, face the wrong direction, or remain effectively static.
+- Each row reads as one sequential action rather than unrelated poster poses, and its final frame hands off cleanly to its first.
 - The first idle frame works as a reduced-motion still.
 - Calm or low-energy idle loops use long visual holds and infrequent micro-motion rather than continuous head turns or gaze scans.
 - `waiting`, `running`, `review`, and `failed` remain visually distinct.
