@@ -1,0 +1,27 @@
+{
+  "visual_qa": "pass",
+  "qa_note": "Final pixels and all nine native-size GIFs pass: row 2 has eight complete attached tails, previews match the post-despill atlas without cyan fringe, and identity, action, loop, scale, and direction gates hold.",
+  "direction_semantics": {
+    "000": "pass clear up",
+    "022.5": "pass up-right progression",
+    "045": "pass clear up-right",
+    "067.5": "pass up-right into cardinal",
+    "090": "pass clear right",
+    "112.5": "warning accepted minor vertical ambiguity",
+    "135": "warning accepted minor vertical ambiguity",
+    "157.5": "pass down-right progression",
+    "180": "pass clear down",
+    "202.5": "pass clear down-left",
+    "225": "pass clear down-left",
+    "247.5": "pass down-left into cardinal",
+    "270": "pass clear left",
+    "292.5": "pass clear up-left",
+    "315": "pass clear up-left",
+    "337.5": "pass up-left into loop closure"
+  },
+  "review_warnings": [
+    "112.5 and 135 minor vertical blind ambiguity overrides accepted"
+  ],
+  "repair_rows": [],
+  "repair_notes": []
+}

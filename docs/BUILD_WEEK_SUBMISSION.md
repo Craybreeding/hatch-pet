@@ -1,6 +1,6 @@
 # OpenAI Build Week submission plan
 
-Status as of 2026-07-17: the public repository, installable Mika reference, verifier, installer, and QA artifacts are available. The remaining work is submission evidence and entrant-controlled actions. **Do not submit an eligibility declaration until the entrant confirms it truthfully.**
+Status as of 2026-07-20: the public repository, installable Mika and Snow references, verifier, installer, QA artifacts, Devpost copy, and a local 2:19 English demo draft are available. The remaining work is entrant-controlled eligibility, account, publication, merge, and final-submit actions. **Do not submit an eligibility declaration until the entrant confirms it truthfully.**
 
 ## Recommended entry
 
@@ -9,7 +9,7 @@ Status as of 2026-07-17: the public repository, installable Mika reference, veri
 - **Tagline:** Upload 3–5 photos. Hatch a recognizable, state-aware Codex companion with your animal's identity and personality.
 - **Repository:** <https://github.com/Craybreeding/hatch-pet>
 - **Entrant posture:** individual builder or genuine team representative. Treat "startup" as background only; do not name an organization as the entrant without confirming the exact entity and authorization.
-- **Primary evidence:** public repository, dated commits after 2026-07-13, a working Codex Desktop pet, deterministic validation artifacts, and the primary `/feedback` Codex Session ID.
+- **Primary evidence:** public repository, dated commits after 2026-07-13, two working Codex Desktop pets, deterministic validation artifacts, and the primary `/feedback` Codex Session ID.
 - **Model evidence:** the primary build thread used Codex with GPT-5.6 Sol. GPT-5.6 was a build-time reasoning and implementation collaborator; Hatch Pet does not claim to call a hosted model at pet runtime.
 
 Use the prepared copy in [`DEVPOST_SUBMISSION_COPY.md`](DEVPOST_SUBMISSION_COPY.md) and the timed recording plan in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
@@ -35,7 +35,7 @@ The work submitted for judging is the meaningful post-2026-07-13 extension:
 - deterministic geometry, transparency, continuity, direction, and package validation;
 - independent visual QA and minimal-row regeneration;
 - non-destructive install, checksum readback, backup, and rollback;
-- a working Mika reference package plus judge-ready test instructions.
+- working Mika and Snow reference packages plus judge-ready test instructions.
 
 Inherited upstream files retain Apache-2.0 attribution; new project material is MIT-licensed. Merge and verify the attribution change before submission.
 
@@ -48,7 +48,7 @@ Codex with GPT-5.6 Sol was used for substantive product and engineering work, no
 Fast path, without generating a new animal:
 
 1. Install `skill/hatch-pet` with `$skill-installer` or copy it into the local Codex skills directory.
-2. Verify and install `examples/mika` using the documented dry-run path.
+2. Verify and install either `examples/mika` or `examples/snow` using the documented isolated-home path.
 3. In Codex Desktop, use Settings → Personalization → Pets → Refresh → Select → Wake Pet.
 
 Full creation path:
@@ -71,12 +71,13 @@ The currently verified runtime is Codex Desktop on macOS. Windows remains explic
 - [x] Timed English demo script with required Codex/GPT-5.6 narration
 - [x] Open-source baseline and Build Week delta documented
 - [x] Prompt-hardening and attribution changes combined in the integration candidate
-- [ ] At least one non-Mika pet run recorded using [`GENERICITY_EVIDENCE.md`](GENERICITY_EVIDENCE.md)
+- [x] One non-Mika individual-pet repeatability run recorded using [`GENERICITY_EVIDENCE.md`](GENERICITY_EVIDENCE.md)
 - [ ] Entrant confirms legal-age, residence, conflicts, ownership, and authorization declarations
-- [ ] Primary build thread `/feedback` Session ID copied into the private Devpost form
-- [ ] Real Codex Desktop capture recorded with consented assets
+- [x] Primary build thread `/feedback` Session ID recovered and ready to paste into the private Devpost form
+- [x] Local real-product demo draft recorded with consented generated assets
 - [ ] Public YouTube video under three minutes uploaded with English audio
 - [ ] Devpost draft reviewed against the live form
+- [ ] Integration PR merged into the public default branch
 - [ ] Entrant gives action-time confirmation for final submission
 
 Official submission deadline: 2026-07-21 17:00 PT (2026-07-22 08:00 Asia/Shanghai). The optional credit request closes 2026-07-17 12:00 PT (2026-07-18 03:00 Asia/Shanghai), while supplies last and subject to approval.

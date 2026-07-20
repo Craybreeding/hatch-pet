@@ -37,18 +37,18 @@ The implementation combines image generation for candidate visual rows with dete
 
 ## Challenges
 
-The hardest problem was not generating attractive art; it was keeping identity and behavior stable under tiny UI constraints. Structural validation can pass while the pet still looks wrong. Mika's early iterations exposed a reversed left gaze, cross-cell tail fragments, an idle loop that moved too often, blue edge spill visible only on dark backgrounds, and a work prop that did not appear physically connected to the paws.
+The hardest problem was not generating attractive art; it was keeping identity and behavior stable under tiny UI constraints. Structural validation can pass while the pet still looks wrong. Mika's early iterations exposed a reversed left gaze, an overactive idle, and a disconnected work prop. A second pet, Snow, exposed split running tails, scale popping, a repeated look quadrant, and chroma-fringed provisional previews even after the final atlas itself was clean.
 
 Those failures led to the core product decisions: identity and asymmetry locks, state-scoped references, a tiny-UI acceptance ladder, immutable direction evidence after final pixel changes, minimal-row repair, and separate deterministic and visual QA gates.
 
 ## Accomplishments
 
 - A reusable photo-to-pet workflow rather than a Mika-specific prompt.
-- An installable Codex v2 reference package with nine states and sixteen directions.
+- Two installable Codex v2 reference packages with nine states and sixteen directions each.
 - Deterministic atlas, package, checksum, backup, rollback, and readback tooling.
 - Independent visual QA that catches failures structural tests cannot see.
 - A public install path and judge fast path that do not require rebuilding the example.
-- Reproducible package verification and installation on two macOS machines.
+- Reproducible Mika installation on two macOS machines plus an independently reviewed Snow repeatability run from a separate three-photo identity set.
 
 ## What I learned
 
@@ -67,7 +67,7 @@ OpenAI published an Apache-2.0 curated `hatch-pet` workflow before Build Week. T
 Judges can test the packaged result without generating a new animal:
 
 1. Install `skill/hatch-pet` using the README instructions.
-2. Verify and dry-run install `examples/mika`.
+2. Verify and dry-run install `examples/mika` or `examples/snow`.
 3. Install into an isolated Codex home or the local Codex pets directory.
 4. In Codex Desktop on macOS, use Settings → Personalization → Pets → Refresh → Select → Wake Pet.
 

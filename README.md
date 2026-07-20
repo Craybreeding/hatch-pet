@@ -9,7 +9,7 @@ Hatch Pet is a reusable Codex skill. A user supplies 3–5 photos of one animal 
 
 This project extends [OpenAI's curated `hatch-pet` skill](https://github.com/openai/skills/tree/main/skills/.curated/hatch-pet), which provided the original 8x9 atlas workflow. The Build Week work adds the real-pet photo identity contract, personality-to-motion guidance, Codex v2 8x11 packaging, sixteen look directions, targeted repair workflows, stricter visual QA, package verification, safe installation, and an end-to-end reference pet.
 
-Mika, a quiet calico cat, is the first reference implementation—not the product itself.
+Mika, a quiet calico cat, is the primary reference implementation—not the product itself. Snow, a white cat built from a separate three-photo identity set, is the second complete repeatability sample.
 
 ## The user experience
 
@@ -94,6 +94,18 @@ The skill can proceed from one good photo, but it reports the resulting identity
 | ![Mika's low-motion idle](examples/mika/assets/idle-app-timing.gif) | ![Mika working at a small laptop](examples/mika/assets/working.gif) |
 
 ![Mika state atlas](examples/mika/assets/contact-sheet.png)
+
+## Second individual-pet sample
+
+[`examples/snow`](examples/snow) contains a separately generated and independently reviewed Snow package. The run caught and repaired a reversed look quadrant, split running tails, scale popping, and chroma-fringed provisional previews before packaging. Original photos remain private; only the derived pet and QA evidence are distributed.
+
+| Final left-running loop | Stable jump loop |
+| --- | --- |
+| ![Snow running left](examples/snow/assets/running-left.gif) | ![Snow jumping](examples/snow/assets/jumping.gif) |
+
+![Snow state atlas](examples/snow/assets/contact-sheet.png)
+
+Mika plus Snow demonstrate repeatability across two individual cats. They do not yet establish cross-species or cross-body-plan generalization.
 
 ## How Codex was used
 

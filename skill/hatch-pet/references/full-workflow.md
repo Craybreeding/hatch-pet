@@ -196,7 +196,7 @@ Run the single deterministic edge cleanup on the completed 8x11 atlas. Never des
   --json-out "$RUN_DIR/qa/chroma-despill-extended.json"
 ```
 
-The cleanup report is authoritative for hidden contamination only when `ok: true` and the required v2 validation also passes. Do not add a blind second cleanup pass. Still render the exact cleaned pixels at final pet size on an app-like light background and a contrasting neutral background; any visible chroma-colored rim or glow is a visual failure and requires source repair or a fresh single-pass candidate.
+The cleanup report is authoritative for hidden contamination only when `ok: true` and the required v2 validation also passes. Do not add a blind second cleanup pass. Still render the exact cleaned pixels at final pet size on an app-like light background and a contrasting neutral background; any visible chroma-colored rim or glow is a visual failure and requires source repair or a fresh single-pass candidate. If the default assembly threshold leaves a visible rim, rebuild a fresh candidate from the approved row sources with a higher evidence-backed `--chroma-threshold`, record that threshold in the run QA, then apply one cleanup pass to that fresh candidate and rerun every downstream check. Never use a second cleanup pass to hide a failed first candidate.
 
 ```bash
 "$PYTHON" "$SKILL_DIR/scripts/validate_atlas.py" \
@@ -208,6 +208,15 @@ The cleanup report is authoritative for hidden contamination only when `ok: true
 "$PYTHON" "$SKILL_DIR/scripts/make_contact_sheet.py" \
   "$RUN_DIR/final/spritesheet-extended.webp" \
   --output "$RUN_DIR/qa/contact-sheet-extended.png"
+
+rm -rf "$RUN_DIR/qa/final-preview-frames" "$RUN_DIR/qa/previews"
+"$PYTHON" "$SKILL_DIR/scripts/extract_atlas_preview_frames.py" \
+  "$RUN_DIR/final/spritesheet-extended.webp" \
+  --output-dir "$RUN_DIR/qa/final-preview-frames"
+
+"$PYTHON" "$SKILL_DIR/scripts/render_animation_previews.py" \
+  --frames-root "$RUN_DIR/qa/final-preview-frames" \
+  --output-dir "$RUN_DIR/qa/previews"
 
 "$PYTHON" "$SKILL_DIR/scripts/make_direction_qa_sheet.py" \
   "$RUN_DIR/final/spritesheet-extended.webp" \
@@ -251,6 +260,8 @@ Measure continuity only on the same cleaned, validated WebP that will be package
 Record every expected direction in `qa/direction-semantics.json` with `verdict`, `expected`, `observed`, and `reason`, including horizontal and vertical evidence for diagonals. Packaging requires no `fail` verdicts. Apply the major/minor acceptance policy from `references/look-direction-workflow.md`; never override a major failure, and record each accepted minor override in `qa/blind-review-resolution.json`.
 
 Run one independent final visual QA worker on the standard and extended contact sheets, preview GIFs, direction sheet, semantic verdicts, blind validation, continuity, frame review, despill report, and v2 validation. The parent may not self-approve a repaired look direction. This worker must inspect the final post-despill pixels, never a pre-cleanup atlas.
+
+The preview GIFs used by final QA and packaging must come from `qa/final-preview-frames`, sliced from the finalized post-despill WebP. Previews rendered earlier from chroma-key row intermediates are provisional only and must not be retained as final evidence.
 
 Packaging requires:
 

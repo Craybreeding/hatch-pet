@@ -1,6 +1,24 @@
 # Genericity evidence protocol
 
-Mika proves that the complete pipeline can work; she does not by herself prove that Hatch Pet generalizes. Before the Build Week deadline, run at least one non-Mika animal through the full workflow and record the evidence below. Two contrasting animals are preferred.
+Mika proves that the complete pipeline can work; she does not by herself prove that Hatch Pet generalizes. Snow now provides a second complete individual-pet run, but both public examples are cats. This demonstrates same-body-plan repeatability, not cross-species generalization. A dog, rabbit, or bird remains the next meaningful test.
+
+## Completed Snow repeatability run
+
+| Field | Value |
+| --- | --- |
+| Pet alias | Snow |
+| Species / body plan | Domestic cat / small quadruped |
+| Authorized input photos | 3; retained locally and excluded from the repository |
+| Initial visual plan | Base, 9 standard states, 4-cardinal anchors, and 2 coherent look rows |
+| Evidence-backed repairs | running-left split tails; row-10 down/left-up semantics and edge safety; jumping/review scale normalization; final chroma extraction and preview provenance |
+| Identity review | pass; uniform white coat, round dark grey-green eyes, pink nose/inner ears, compact build |
+| State semantics review | pass after independent final visual QA |
+| Direction review | hard cardinals pass; every horizontal blind pair passes; accepted minor vertical ambiguity at 112.5 and 135 |
+| Atlas validation | pass, v2 1536x2288, no structural warnings |
+| Package verification | pass, SHA-256 `924188084bf79263245ad4601fec059541bdac14e337ab1256ab4513c75247b8` |
+| Install/readback | pass; installed hash matches approved candidate |
+| Owner recognition | pending explicit recognition reply; not used as a completed generalization claim |
+| Publication scope | generated package and selected QA assets only; no source photos or metadata |
 
 ## Recommended test set
 
